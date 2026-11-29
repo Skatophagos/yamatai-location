@@ -1,0 +1,14 @@
+{
+  "name": "yamatai-itinerary-tools",
+  "private": true,
+  "description": "Build and test helpers for the Yamatai itinerary page",
+  "scripts": {
+    "test": "node test_engine.js",
+    "map": "sh build_map.sh",
+    "standalone": "python3 build_standalone.py"
+  },
+  "devDependencies": {
+    "mapshaper": "^0.6.0",
+    "world-atlas": "2.0.2"
+  }
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>邪馬臺國道里推演</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=Source+Serif+4:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 考証の道具。冷静で精確、三言語（日本語・English・中文）。
+   IDEA: 朱で書き入れをした海図——原文が底本、推算が朱批、古海岸線は青の破線。
+   PICTURE: 現代の情報を消した海陸図：藍の海、胡粉色の陸、朱の航跡と着点、比定地の記号。
+   COLOUR+TYPE: 藍（海）が主、白が地、朱が書き入れ、琥珀が投馬、紫が狗奴。見出しと原文は明朝（Noto Serif JP/TC）、操作部はゴシック（Noto Sans）。
+   LAYOUT: 上の藍帯がそのまま地図につながる。地図の右に読み方・結果・校勘・パラメータ、下に原文と注・校準・比定地・古海岸線・方法・出典。 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d141c);--ink:light-dark(#16202b,#e7e5df);--mute:light-dark(#5a6573,#9ba5b1);
+  --line:light-dark(#dcdfe4,#27323e);--card:light-dark(#f6f7f9,#131c26);--band:light-dark(#17324d,#0f2438);
+  --zhu:light-dark(#d2401f,#ff6b4a);--amber:light-dark(#b57a0c,#f2b632);--violet:light-dark(#5a46c8,#9d8cff);--water:light-dark(#1d5a8c,#7db7e8);
+  --serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --han:"Noto Serif TC","Noto Serif JP","Songti TC","PMingLiU",serif}
+:root:lang(zh-Hant){--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root:lang(en){--serif:"Source Serif 4","Noto Serif JP",Georgia,serif;--sans:"Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--zhu)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
+.top{background:var(--band);color:#f3efe6;padding:18px max(4vw,16px) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:start}
+.top h1{font-size:clamp(28px,4vw,44px)}
+.top p{margin:8px 0 0;max-width:74ch;color:#cfd8e3;grid-column:1/-1}
+.langs{display:flex;gap:4px;padding:3px;border-radius:22px;background:rgba(255,255,255,.1)}
+.langs button{min-height:38px;padding:4px 14px;border-radius:19px;border:0;background:transparent;color:#dfe6ee;cursor:pointer;font-size:14.5px}
+.langs button[aria-pressed=true]{background:#f3efe6;color:#17324d;font-weight:700}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:0;background:var(--band)}
+.mapcol{position:relative;padding:0 0 0 max(4vw,16px)}
+.fig{position:relative;height:clamp(460px,74vh,860px);border-radius:6px 6px 0 0;overflow:hidden;touch-action:none;background:#17324d}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.fig canvas.drag{cursor:grabbing}
+.mapctl{position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.mapctl button{min-height:36px;padding:4px 11px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:rgba(10,24,38,.72);color:#f3efe6;cursor:pointer;font-size:14px}
+.mapctl button:hover{background:rgba(10,24,38,.92)}
+.legend{position:absolute;left:10px;bottom:10px;background:rgba(10,24,38,.82);color:#e9e5dc;border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.55;max-width:min(400px,calc(100% - 20px))}
+.legend summary{cursor:pointer;font-weight:500;min-height:24px}.legend:not([open]){padding:4px 10px}
+.legend i{display:inline-block;width:12px;height:12px;margin:0 6px -1px 0;border-radius:2px}
+.legend span{white-space:nowrap;margin-right:10px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#16202b;border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.5;max-width:300px;box-shadow:0 4px 18px rgba(0,0,0,.3);z-index:5}
+.tip b{font-family:var(--serif);font-size:15px}
+.layers{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 0 14px;color:#d5dde7;font-size:14px}
+.layers label{display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+.layers input{width:18px;height:18px;accent-color:#ff6b4a}
+.panel{background:var(--bg);margin:0 max(4vw,16px) 0 14px;border-radius:6px 6px 0 0;padding:14px 14px 18px;height:calc(clamp(460px,74vh,860px) + 56px);overflow:auto;overscroll-behavior:contain}
+.panel h2{font-size:17px;margin:4px 0 8px}
+.schemas{display:grid;gap:6px}
+.schemas button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;text-align:start;min-height:48px;padding:7px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.schemas button b{font-family:var(--serif);font-size:15.5px;font-weight:700;line-height:1.3}
+.schemas button small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.35}
+.schemas button[aria-checked=true]{border-color:var(--zhu);box-shadow:inset 3px 0 0 var(--zhu)}
+.schemas button .mod{color:var(--zhu);font-size:12px;white-space:nowrap}
+.result{margin:12px 0;padding:12px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.result .head{font-family:var(--serif);font-size:21px;line-height:1.3;margin:2px 0 6px}
+.result .head em{font-style:normal;color:var(--zhu)}
+.result .head small{font-size:14.5px;display:block;color:var(--mute);margin-top:4px;font-family:var(--sans)}
+.result ul{margin:6px 0 0;padding-left:1.1em;font-size:14.5px}
+.result li{margin:3px 0}
+.warn{color:var(--zhu);font-size:14px}
+.result .note{color:var(--mute);font-size:13.5px;margin:8px 0 0}
+details.grp{border-top:1px solid var(--line);padding:6px 0}
+details.grp summary{cursor:pointer;font-family:var(--serif);font-weight:700;font-size:16px;min-height:40px;display:flex;align-items:center}
+.ctl{display:grid;grid-template-columns:8.8em minmax(0,1fr) auto;align-items:center;gap:6px 8px;margin:8px 0;font-size:14.5px}
+:lang(en) .ctl{grid-template-columns:9.6em minmax(0,1fr) auto}
+.ctl>label{color:var(--mute);line-height:1.3}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:4.2em;text-align:right;font-size:14px}
+.ctl input[type=range]{width:100%;accent-color:var(--zhu);height:32px}
+.ctl select,.ctl input[type=number]{width:100%;min-height:40px;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
+.chips{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:-2px}
+.chips button{min-height:30px;padding:2px 9px;border-radius:15px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer}
+.chips button:hover{border-color:var(--zhu)}
+.hide{display:none!important}
+.inverse{margin-top:10px;padding:12px;border-radius:6px;border:1px dashed var(--line);font-size:14px}
+.inverse h3{font-size:17px;margin-bottom:4px}
+.inverse p{margin:0;color:var(--mute)}
+.inverse table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.inverse td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+.inverse td:first-child{color:var(--mute);width:6.5em}
+.copy{margin-top:12px;width:100%;min-height:44px;border-radius:6px;border:1px solid var(--zhu);background:transparent;color:var(--zhu);cursor:pointer;font-weight:500}
+.band2{padding:clamp(28px,4vw,56px) max(4vw,16px);max-width:1320px;margin:0 auto}
+.band2+.band2{border-top:1px solid var(--line)}
+.band2 h2{font-size:clamp(23px,2.6vw,31px);margin-bottom:8px}
+.band2>p.lead{color:var(--mute);max-width:78ch;margin:0 0 18px}
+.sections{display:flex;gap:4px 6px;flex-wrap:nowrap;padding:8px max(4vw,16px);border-bottom:1px solid var(--line);overflow-x:auto}
+.sections button{flex:none;min-height:40px;padding:4px 12px;border:0;border-radius:20px;background:transparent;cursor:pointer;font-size:15px;white-space:nowrap}
+.sections button:hover{background:var(--card);color:var(--zhu)}
+.text{display:grid;gap:4px}
+.text .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;padding:14px 10px;border-radius:6px;border-top:1px solid var(--line)}
+.text .row:first-child{border-top:0}
+.text .row[data-leg]:not([data-leg=""]){cursor:pointer}
+.text .row[data-leg]:not([data-leg=""]):hover{background:var(--card)}
+.text .src{font-family:var(--han);font-size:18px;line-height:1.9;margin:0}
+.text .trl{margin:8px 0 0;font-size:15.5px;line-height:1.75}
+.text .notes{margin:10px 0 0;padding:0 0 0 1.2em;font-size:14px;line-height:1.7;color:var(--mute)}
+.text .notes li{margin:3px 0}
+.text .notes li::marker{color:var(--zhu)}
+.text .gl{font-size:14px;color:var(--mute);border-left:2px solid var(--line);padding-left:12px;align-self:start}
+.text .gl b{color:var(--ink);font-weight:500}
+.text .gl .glh{display:block;font-size:12.5px;color:var(--zhu);margin-bottom:2px}
+.text .row.live .gl{border-left-color:var(--zhu)}
+.text .gl:empty{border:0}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th{text-align:start;font-weight:500;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 8px;white-space:nowrap}
+table.t th.n{text-align:right}
+table.t td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:top}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t td.nm{font-family:var(--serif);font-weight:700}
+table.t td.nw{white-space:nowrap}
+table.t tr.click{cursor:pointer}
+table.t tr.click:hover td{background:var(--card)}
+table.t input{width:20px;height:20px;accent-color:var(--zhu)}
+.fitbox{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:16px 0 0;padding:14px;border-radius:6px;background:var(--card)}
+.fitbox .big{font-family:var(--serif);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.fitbox .big small{font-size:14px;color:var(--mute);font-family:var(--sans);font-weight:400}
+.fitbox button{min-height:40px;padding:4px 14px;border-radius:20px;border:1px solid var(--zhu);background:transparent;color:var(--zhu);cursor:pointer}
+.fitbox .sub{flex-basis:100%;color:var(--mute);font-size:14px}
+.speed{margin:14px 0 0;font-size:14.5px;color:var(--mute);max-width:90ch}
+.speed b{color:var(--ink)}
+.kind{display:inline-block;min-width:3.6em;font-size:13px;padding:1px 6px;border-radius:10px;text-align:center;color:#fff;white-space:nowrap}
+.kind.Y{background:#d2401f}.kind.T{background:#b57a0c}.kind.K{background:#5a46c8}
+.layers .bk select{min-height:34px;font-size:14px;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.35);background:#0f2438;color:#f3efe6;max-width:11em}
+table.bkt{font-size:13.5px;min-width:1100px}
+table.bkt th button{font:inherit;font-family:var(--serif);font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:34px;padding:2px 12px;cursor:pointer;white-space:nowrap}
+table.bkt th button[aria-pressed=true]{background:#0f7f6b;border-color:#0f7f6b;color:#fff}
+table.bkt th small{display:block;font-weight:400;color:var(--mute);margin-top:2px}
+table.bkt td.c{font-family:var(--han);font-weight:700;white-space:nowrap}
+table.bkt td.c i{font-style:normal;display:inline-block;min-width:1.7em;color:#0f7f6b;font-family:var(--sans);font-variant-numeric:tabular-nums}
+table.bkt td.unk{color:var(--mute);font-style:italic}
+table.bkt td.on{background:light-dark(#eef7f4,#0f2a26)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 36px}
+.cols ul{margin:0;padding-left:1.1em}.cols li{margin:6px 0}
+.src-list{padding-left:1.2em}
+.src-list li{margin:9px 0;font-size:15px}
+.src-list .d{display:block;color:var(--mute);font-size:14px}
+.foot{padding:20px max(4vw,16px) 40px;color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
+@media(max-width:980px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .mapcol{padding:0 max(4vw,16px)}
+  .panel{margin:0;border-radius:0;height:auto;overflow:visible;padding:16px max(4vw,16px)}
+  .fig{height:clamp(380px,62vh,640px)}
+}
+@media(max-width:600px){
+  .top{grid-template-columns:minmax(0,1fr)}
+  .langs{justify-self:start}
+  .text .row{grid-template-columns:minmax(0,1fr);gap:10px}
+  .legend{font-size:12px}
+  .ctl,:lang(en) .ctl{grid-template-columns:7.4em minmax(0,1fr) auto}
+  table.t{font-size:13px}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start!important;white-space:normal!important}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal;font-family:var(--sans);font-weight:400}
+  .stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 data-i18n="title">邪馬台国　行程推算</h1>
+  <div class="langs" id="langs" role="group" aria-label="表示言語">
+    <button data-lang="ja" lang="ja" aria-pressed="true">日本語</button>
+    <button data-lang="en" lang="en" aria-pressed="false">English</button>
+    <button data-lang="zh" lang="zh-Hant" aria-pressed="false">中文</button>
+  </div>
+  <p data-i18n="lead"></p>
+</header>
+
+<main class="app">
+  <div class="mapcol">
+    <div class="fig" id="fig">
+      <canvas id="map"></canvas>
+      <div class="mapctl" id="mapctl">
+        <button data-view="all" data-i18n="vAll"></button>
+        <button data-view="strait" data-i18n="vStrait"></button>
+        <button data-view="kyushu" data-i18n="vKyushu"></button>
+        <button data-view="seto" data-i18n="vSeto"></button>
+        <button data-view="kinai" data-i18n="vKinai"></button>
+        <button data-zoom="1.5" data-i18n-aria="zoomIn">＋</button>
+        <button data-zoom="0.667" data-i18n-aria="zoomOut">－</button>
+      </div>
+      <details class="legend" id="legend" open><summary data-i18n="legend"></summary>
+        <div><span><i style="background:#f2b632"></i><b data-i18n="lgToma" style="font-weight:400"></b></span><span><i style="background:#ff5a36"></i><b data-i18n="lgYama" style="font-weight:400"></b></span></div>
+        <div><span><i style="background:#ff8fb3"></i><b data-i18n="lgAlt" style="font-weight:400"></b></span><span><i style="border:2px dashed #b7a8ff;background:none"></i><b data-i18n="lgKuna" style="font-weight:400"></b></span></div>
+        <div data-i18n="lgMarks"></div>
+        <div><i style="border:0;border-top:2px dashed #7db7e8;height:0;border-radius:0;margin-bottom:3px"></i><b data-i18n="lgPaleo" style="font-weight:400"></b></div>
+        <div><i style="background:#0f7f6b;border-radius:50%"></i><b data-i18n="lgBk" style="font-weight:400"></b></div>
+      </details>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="layers" id="layers">
+      <label><input type="checkbox" data-layer="route" checked><span data-i18n="lyRoute"></span></label>
+      <label><input type="checkbox" data-layer="zone" checked><span data-i18n="lyZone"></span></label>
+      <label><input type="checkbox" data-layer="cand" checked><span data-i18n="lyCand"></span></label>
+      <label><input type="checkbox" data-layer="paleo" checked><span data-i18n="lyPaleo"></span></label>
+      <label><input type="checkbox" data-layer="band" checked><span data-i18n="lyBand"></span></label>
+      <label><input type="checkbox" data-layer="grat" checked><span data-i18n="lyGrat"></span></label>
+      <label><input type="checkbox" data-layer="modern"><span data-i18n="lyModern"></span></label>
+      <label class="bk"><span data-i18n="lyBk"></span><select id="bk-sel"></select></label>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel">
+    <h2 data-i18n="hReading"></h2>
+    <div class="schemas" id="schemas" role="radiogroup"></div>
+    <div class="result" id="result" aria-live="polite"><span data-i18n="loading"></span></div>
+
+    <details class="grp" open>
+      <summary data-i18n="gEmend"></summary>
+      <div class="ctl"><label for="c-mode" data-i18n="cMode"></label>
+        <select id="c-mode" data-k="mode"><option value="seq" data-i18n="mSeq"></option><option value="radial" data-i18n="mRadial"></option><option value="residual" data-i18n="mRes"></option></select><span></span></div>
+      <div class="ctl" data-show="seq radial"><label for="c-dirA" data-i18n="cDirA"></label>
+        <select id="c-dirA" data-k="dirA" data-num data-dirs></select><span></span></div>
+      <div class="ctl" data-show="seq radial"><label for="c-daysA" data-i18n="cDaysA"></label>
+        <input id="c-daysA" type="number" min="0" max="120" step="1" data-k="daysA" data-num><span data-i18n="uDays"></span></div>
+      <div class="ctl" data-show="seq radial"><label for="c-dirB" data-i18n="cDirB"></label>
+        <select id="c-dirB" data-k="dirB" data-num data-dirs></select><span></span></div>
+      <div class="ctl" data-show="seq radial"><label for="c-waterB" data-i18n="cWaterB"></label>
+        <input id="c-waterB" type="number" min="0" max="120" step="1" data-k="waterB" data-num><span data-i18n="uDays"></span></div>
+      <div class="ctl" data-show="seq radial"><label for="c-landB" data-i18n="cLandB"></label>
+        <input id="c-landB" type="number" min="0" max="120" step="1" data-k="landB" data-num><span data-i18n="uDays"></span>
+        <div class="chips"><button data-set="landB=30" data-i18n="chMonth"></button><button data-set="landB=1" data-i18n="chDay"></button></div></div>
+      <div class="ctl" data-show="seq radial"><label for="c-combine" data-i18n="cCombine"></label>
+        <select id="c-combine" data-k="combine"><option value="and" data-i18n="oAnd"></option><option value="or" data-i18n="oOr"></option></select><span></span></div>
+      <div class="ctl" data-show="residual"><label for="c-resOrigin" data-i18n="cResOrigin"></label>
+        <select id="c-resOrigin" data-k="resOrigin"><option value="ito" data-i18n="oIto"></option><option value="fumi" data-i18n="oFumi"></option></select><span></span></div>
+      <div class="ctl" data-show="residual"><label for="c-naSide" data-i18n="cNaSide"></label>
+        <select id="c-naSide" data-k="naSide" data-bool><option value="false" data-i18n="oNaMain"></option><option value="true" data-i18n="oNaSide"></option></select><span></span></div>
+      <div class="ctl" data-show="residual"><label for="c-isl" data-i18n="cIsl"></label>
+        <select id="c-isl" data-k="islandsHalf" data-bool><option value="false" data-i18n="oIslNo"></option><option value="true" data-i18n="oIslYes"></option></select><span></span></div>
+      <div class="ctl"><label for="c-rot" data-i18n="cRot"></label>
+        <input id="c-rot" type="range" min="-180" max="180" step="1" data-k="rot" data-num><output id="o-rot"></output>
+        <div class="chips"><button data-set="rot=0" data-i18n="chRot0"></button><button data-set="rot=-90" data-i18n="chRot90"></button><button data-set="rot=fit" id="chip-rotfit"></button></div></div>
+    </details>
+
+    <details class="grp" open>
+      <summary data-i18n="gPhys"></summary>
+      <div class="ctl"><label for="p-liM" data-i18n="pLi"></label>
+        <input id="p-liM" type="range" min="30" max="600" step="1" data-k="liM" data-num><output id="o-liM"></output>
+        <div class="chips"><button data-set="liM=fit" id="chip-lifit"></button><button data-set="liM=76" data-i18n="chLiShort"></button><button data-set="liM=434" data-i18n="chLiWei"></button></div></div>
+      <div class="ctl"><label for="p-sea" data-i18n="pSea"></label>
+        <input id="p-sea" type="range" min="5" max="60" step="1" data-k="seaKmDay" data-num><output id="o-seaKmDay"></output>
+        <div class="chips" id="chips-sea"></div></div>
+      <div class="ctl"><label for="p-land" data-i18n="pLand"></label>
+        <input id="p-land" type="range" min="2" max="40" step="1" data-k="landKmDay" data-num><output id="o-landKmDay"></output>
+        <div class="chips"><button data-set="landKmDay=5">5</button><button data-set="landKmDay=15">15</button><button data-set="landKmDay=25">25</button></div></div>
+      <div class="ctl"><label for="p-detour" data-i18n="pDetour"></label>
+        <input id="p-detour" type="range" min="1" max="2" step="0.05" data-k="detour" data-num><output id="o-detour"></output></div>
+      <div class="ctl"><label for="p-tol" data-i18n="pTol"></label>
+        <input id="p-tol" type="range" min="0.05" max="0.5" step="0.05" data-k="tolFrac" data-num><output id="o-tolFrac"></output></div>
+      <div class="ctl"><label for="p-tolDeg" data-i18n="pTolDeg"></label>
+        <input id="p-tolDeg" type="range" min="15" max="90" step="5" data-k="tolDeg" data-num><output id="o-tolDeg"></output></div>
+      <div class="ctl"><label for="p-L" data-i18n="pL"></label>
+        <input id="p-L" type="range" min="10" max="80" step="5" data-k="L" data-num><output id="o-L"></output></div>
+      <div class="ctl"><label for="p-restrict" data-i18n="pRestrict"></label>
+        <select id="p-restrict" data-k="restrict"><option value="none" data-i18n="rNone"></option><option value="seto" data-i18n="rSeto"></option><option value="japansea" data-i18n="rJapan"></option></select><span></span></div>
+      <div class="ctl"><label for="p-fumi" data-i18n="pFumi"></label>
+        <select id="p-fumi" data-k="fumiSite"><option value="umi" data-i18n="fUmi"></option><option value="kaho" data-i18n="fKaho"></option></select><span></span></div>
+      <div class="ctl"><label for="p-daifang" data-i18n="pDaifang"></label>
+        <select id="p-daifang" data-k="daifang"><option value="hh" data-i18n="dHh"></option><option value="sl" data-i18n="dSl"></option></select><span></span></div>
+    </details>
+
+    <div class="inverse" id="inverse"></div>
+    <button class="copy" id="copy" data-i18n="copy"></button>
+  </aside>
+</main>
+
+<nav class="sections" id="sections">
+  <button data-goto="sec-text" data-i18n="nText"></button><button data-goto="sec-calib" data-i18n="nCalib"></button><button data-goto="sec-cands" data-i18n="nCands"></button><button data-goto="sec-bk" data-i18n="nBk"></button><button data-goto="sec-paleo" data-i18n="nPaleo"></button><button data-goto="sec-days" data-i18n="nDays"></button><button data-goto="sec-method" data-i18n="nMethod"></button><button data-goto="sec-sources" data-i18n="nSources"></button>
+</nav>
+
+<section class="band2" id="sec-text">
+  <h2 data-i18n="hText"></h2>
+  <p class="lead" data-i18n="leadText"></p>
+  <div class="text" id="textrows"></div>
+</section>
+
+<section class="band2" id="sec-calib">
+  <h2 data-i18n="hCalib"></h2>
+  <p class="lead" data-i18n="leadCalib"></p>
+  <div class="scroll"><table class="t stack" id="caltab"></table></div>
+  <div class="fitbox" id="fitbox"></div>
+  <div class="scroll" style="margin-top:14px"><table class="t stack" id="isltab"></table></div>
+  <p class="speed" id="speed"></p>
+</section>
+
+<section class="band2" id="sec-cands">
+  <h2 data-i18n="hCands"></h2>
+  <p class="lead" data-i18n="leadCands"></p>
+  <div class="scroll"><table class="t stack" id="candtab"></table></div>
+</section>
+
+<section class="band2" id="sec-bk">
+  <h2 data-i18n="hBk"></h2>
+  <p class="lead" data-i18n="leadBk"></p>
+  <div class="scroll"><table class="t bkt" id="bktab"></table></div>
+  <p class="speed" data-i18n="bkFoot"></p>
+</section>
+
+<section class="band2" id="sec-paleo">
+  <h2 data-i18n="hPaleo"></h2>
+  <p class="lead" data-i18n="leadPaleo"></p>
+  <div class="scroll"><table class="t stack" id="paleotab"></table></div>
+</section>
+
+<section class="band2" id="sec-days">
+  <h2 data-i18n="hDays"></h2>
+  <p class="lead" data-i18n="leadDays"></p>
+  <div class="scroll"><table class="t stack" id="furtab"></table></div>
+</section>
+
+<section class="band2" id="sec-method">
+  <h2 data-i18n="hMethod"></h2>
+  <div class="cols">
+    <ul><li data-i18n-html="m1"></li><li data-i18n-html="m2"></li><li data-i18n-html="m3"></li><li data-i18n-html="m4"></li></ul>
+    <ul><li data-i18n-html="m5"></li><li data-i18n-html="m6"></li><li data-i18n-html="m7"></li><li data-i18n-html="m8"></li></ul>
+  </div>
+</section>
+
+<section class="band2" id="sec-sources">
+  <h2 data-i18n="hSources"></h2>
+  <ul class="src-list" id="srclist"></ul>
+</section>
+<p class="foot" data-i18n="foot"></p>
+
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="text.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
