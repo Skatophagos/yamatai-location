@@ -1,5 +1,7 @@
 # 邪馬臺國道里推演 · Yamatai itinerary
 
+![Map of Korea and Japan with the route from Daifang commandery and the computed positions of Tōma and Yamatai](yamatai-location-card.png)
+
 An interactive map for testing the readings of the route to Yamatai in the *Wèizhì* account of the Wa (《三國志・魏書・東夷傳・倭人》). The distances, days and bearings of the text are treated as parameters and computed, clause by clause, over a map of sea and land with nothing modern on it. Each school's reading is a preset: you can see where it puts Tōma (投馬國), Yamatai (邪馬臺國) and Kuna (狗奴國), and what it has to assume to get there.
 
 The page is in Japanese (default), English and Traditional Chinese.
